@@ -56,11 +56,11 @@ jq -er --arg time "$time" '
 # The CLI runs this script only when its state changes, so the clock of an idle session
 # would stop. Until there is a refresh interval (#849), the ticker sends the CLI a SIGWINCH
 # every minute. The CLI takes it for a resized window and runs this script again.
-name() { basename -- "$(ps -ww -o comm= -p "$1")"; }
+name() { basename -- "$(ps -ww -o comm= -p "$1" 2>/dev/null)"; }
 
 cli=$PPID
 case $(name "$cli") in
-  sh | dash | bash | zsh) cli=$(($(ps -o ppid= -p "$cli" || echo 0))) ;; # the `sh -c` in between
+  sh | dash | bash | zsh) cli=$(($(ps -o ppid= -p "$cli" 2>/dev/null || echo 0))) ;; # the `sh -c` in between
 esac
 case $(name "$cli") in
   antigravity | agy)
