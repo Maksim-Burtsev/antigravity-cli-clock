@@ -2,7 +2,9 @@
 # A clock for the status line of Antigravity CLI: the time on the left, and the
 # mode, model and effort on the right, as in the built-in line.
 #
-#   clock.sh [strftime format]     22:45 by default, '%-I:%M %p' for 10:45 PM
+#   clock.sh 24h                   22:45, the default
+#   clock.sh 12h                   10:45 PM
+#   clock.sh '%a %H:%M'            Mon 22:45, or any other strftime format
 set -euo pipefail
 
 # ─── Ticker ──────────────────────────────────────────────────────────────────
@@ -32,7 +34,11 @@ fi
 # The CLI sometimes holds stdin open and sends nothing (#698), so don't wait long.
 state=""
 [ -t 0 ] || IFS= read -r -d '' -t 1 state || true
-time=$(date "+${1:-%H:%M}")
+case ${1:-24h} in
+  24h) time=$(date +%H:%M) ;;
+  12h) time=$(LC_ALL=C date '+%-I:%M %p') ;; # in many other locales %p is empty
+  *) time=$(date "+$1") ;;
+esac
 
 jq -er --arg time "$time" '
   def sgr($code): "\u001b[\($code)m\(.)\u001b[0m";
