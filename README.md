@@ -1,6 +1,6 @@
 <h1 align="center">antigravity-cli-clock</h1>
 
-<p align="center">The time, in the corner of Antigravity CLI.</p>
+<p align="center">The time, in the corner of Antigravity CLI. <a href="#24-hour-or-ampm">24-hour or AM/PM</a>.</p>
 
 <p align="center">
   <picture>
@@ -24,23 +24,36 @@ chmod +x ~/.gemini/antigravity-cli/clock.sh
 Then in an Antigravity CLI session:
 
 ```text
-/statusline ~/.gemini/antigravity-cli/clock.sh
+/statusline ~/.gemini/antigravity-cli/clock.sh 24h
 ```
 
-`/statusline delete` brings the built-in line back.
+For AM/PM, end it with `12h` instead. `/statusline delete` brings the built-in line back.
 
-## Time format
+## 24-hour or AM/PM
 
-The clock is 24-hour. For anything else, add a strftime format or `TZ` to the command:
+The last word of the command sets the format. Without it, the clock is 24-hour. To switch to AM/PM, type:
 
-| You see | You set |
+```text
+/statusline ~/.gemini/antigravity-cli/clock.sh 12h
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/clock-12h-dark.png">
+    <img src="images/clock-12h-light.png" width="880" alt="The same status line with the time as 12:11 AM">
+  </picture>
+</p>
+
+`24h` switches back. In place of either word you can put any strftime format, and `TZ` in front of the command:
+
+| You see | You type |
 | :-- | :-- |
-| `22:45` | `/statusline ~/.gemini/antigravity-cli/clock.sh` |
-| `10:45 PM` | `/statusline ~/.gemini/antigravity-cli/clock.sh '%-I:%M %p'` |
 | `18:45Z` | `/statusline TZ=UTC ~/.gemini/antigravity-cli/clock.sh '%H:%MZ'` |
-| the time in another zone | `/statusline TZ=Europe/London ~/.gemini/antigravity-cli/clock.sh` |
+| the time in another zone | `/statusline TZ=Europe/London ~/.gemini/antigravity-cli/clock.sh 12h` |
 
 The clock moves once a minute, so a format with seconds won't tick.
+
+The command is saved as `statusLine` in `~/.gemini/antigravity-cli/settings.json`. An agent can change the format there; sessions that are already open need the `/statusline` command or a restart.
 
 ## How it keeps ticking
 

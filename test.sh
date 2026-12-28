@@ -52,6 +52,24 @@ check "and doesn't hold the line up" "$((SECONDS <= 2))" 1
 check "24-hour by default" "$(./clock.sh </dev/null | plain | tr '[:digit:]' 9)" "99:99"
 check "TZ" "$(TZ=Asia/Tokyo ./clock.sh %Z </dev/null | plain)" "JST"
 
+# ─── The formats ─────────────────────────────────────────────────────────────
+# A date that stands still at $THEN, in UTC. GNU takes the moment with -d, BSD with -r.
+mkdir "$tmp/then"
+printf '#!/bin/bash\n"%s" -u -d "@$THEN" "$@" 2>/dev/null || "%s" -u -r "$THEN" "$@"\n' \
+  "$(command -v date)" "$(command -v date)" >"$tmp/then/date"
+chmod +x "$tmp/then/date"
+at() { # hour, minute, format
+  THEN=$((1798761600 + $1 * 3600 + $2 * 60)) PATH="$tmp/then:$PATH" ./clock.sh "$3" </dev/null | plain
+}
+
+check "24h" "$(at 9 5 24h)" "09:05"
+check "12h after midnight" "$(at 0 11 12h)" "12:11 AM"
+check "12h in the morning" "$(at 9 5 12h)" "9:05 AM"
+check "12h at noon" "$(at 12 0 12h)" "12:00 PM"
+check "12h in the evening" "$(at 21 44 12h)" "9:44 PM"
+check "12h where the locale has no AM and PM" "$(LC_ALL=ru_RU.UTF-8 at 21 44 12h)" "9:44 PM"
+check "any other format" "$(at 21 44 '%a %H:%M')" "Fri 21:44"
+
 only() { # directory, tools: a PATH with nothing else on it
   mkdir "$1"
   for tool in "${@:2}"; do ln -s "$(command -v "$tool")" "$1/$tool"; done
