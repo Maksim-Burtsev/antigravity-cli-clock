@@ -53,7 +53,7 @@ The last word of the command sets the format. Without it, the clock is 24-hour. 
 
 The clock moves once a minute, so a format with seconds won't tick.
 
-The command is saved as `statusLine` in `~/.gemini/antigravity-cli/settings.json`. An agent can change the format there; sessions that are already open need the `/statusline` command or a restart.
+You can also ask an agent to switch it: the command is saved as `statusLine` in `~/.gemini/antigravity-cli/settings.json`. Sessions that are already open pick up a change there after a restart.
 
 ## How it keeps ticking
 
